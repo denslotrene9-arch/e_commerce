@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5" style="max-width: 900px;">
+
+    <h2 class="mb-4">🛒 Passer la commande</h2>
+
+    <!-- Affichage panier -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-primary text-white">
+        Panier
+    </div>
+    <div class="card-body">
+        {% if items %}
+            {% for item in items %}
+            <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee;">
+                <div>
+                    <strong>{{ item.produit.nom }}</strong> x{{ item.quantite }}
+                </div>
+                <div>
+                    {{ item.total }} HTG
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="text-end fw-bold mt-3">
+                Total: {{ panier.total }} HTG
+            </div>
+        {% else %}
+            <p>Votre panier est vide.</p>
+        {% endif %}
+    </div>
+</div>
+
+    <!-- Formulaire commande -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            Vos informations de livraison
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="id_nom_complet" class="form-label">Nom complet</label>
+                    {{ form.nom_complet }}
+
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_adresse" class="form-label">Adresse</label>
+                   {{ form.adresse }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_telephone" class="form-label">Téléphone</label>
+                    {{ form.telephone }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_notes" class="form-label">Notes (optionnel)</label>
+                    {{ form.notes }}
+                </div>
+
+                <button type="submit" class="btn btn-success mt-2">
+                    ✅ Confirmer la commande
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

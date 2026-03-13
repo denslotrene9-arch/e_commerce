@@ -1,0 +1,668 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Catégories - StockApp Pro{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Page Header */
+    .page-header {
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        border-radius: 30px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    
+    .page-header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+    
+    .page-header p {
+        opacity: 0.9;
+        font-size: 1.1rem;
+        margin-bottom: 0;
+        position: relative;
+    }
+    
+    .page-header i {
+        margin-right: 0.5rem;
+    }
+    
+    /* Stats Cards */
+    .stats-row {
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card-mini {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        border: 1px solid rgba(67, 97, 238, 0.1);
+    }
+    
+    .stat-card-mini:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(67, 97, 238, 0.2);
+    }
+    
+    .stat-icon-mini {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: white;
+        font-size: 1.8rem;
+    }
+    
+    .stat-content-mini h3 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--dark);
+        margin-bottom: 0.2rem;
+    }
+    
+    .stat-content-mini p {
+        color: var(--gray);
+        font-weight: 500;
+        margin-bottom: 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Search Bar */
+    .search-wrapper {
+        background: white;
+        border-radius: 20px;
+        padding: 0.5rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        border: 1px solid rgba(67, 97, 238, 0.1);
+    }
+    
+    .search-wrapper i {
+        color: var(--gray);
+        margin-left: 1rem;
+        margin-right: 0.5rem;
+    }
+    
+    .search-wrapper input {
+        border: none;
+        padding: 0.8rem;
+        width: 100%;
+        font-size: 1rem;
+        outline: none;
+        background: transparent;
+    }
+    
+    .search-wrapper input::placeholder {
+        color: var(--gray);
+        opacity: 0.7;
+    }
+    
+    .search-wrapper button {
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        border: none;
+        color: white;
+        padding: 0.8rem 2rem;
+        border-radius: 15px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .search-wrapper button:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+    
+    /* Add Button */
+    .btn-add {
+        background: linear-gradient(135deg, #06d6a0, #05b586);
+        border: none;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 20px rgba(6, 214, 160, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-add:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(6, 214, 160, 0.4);
+        color: white;
+    }
+    
+    .btn-add i {
+        font-size: 1.2rem;
+    }
+    
+    /* Table */
+    .table-container {
+        background: white;
+        border-radius: 30px;
+        padding: 1.5rem;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        border: 1px solid rgba(67, 97, 238, 0.1);
+        overflow: hidden;
+    }
+    
+    .table-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding: 0 0.5rem;
+    }
+    
+    .table-title h4 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin: 0;
+    }
+    
+    .table-title h4 i {
+        color: var(--primary);
+        margin-right: 0.7rem;
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table thead th {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        color: var(--dark);
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1.2rem 1rem;
+        border: none;
+    }
+    
+    .table thead th:first-child {
+        border-radius: 15px 0 0 15px;
+    }
+    
+    .table thead th:last-child {
+        border-radius: 0 15px 15px 0;
+    }
+    
+    .table tbody td {
+        padding: 1.2rem 1rem;
+        vertical-align: middle;
+        color: var(--dark);
+        font-weight: 500;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .category-name {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .category-icon {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.3rem;
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+    
+    .category-info h6 {
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+        color: var(--dark);
+        font-size: 1rem;
+    }
+    
+    .category-info small {
+        color: var(--gray);
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    
+    .category-info small i {
+        color: var(--primary);
+    }
+    
+    .product-count {
+        background: rgba(67, 97, 238, 0.1);
+        color: var(--primary);
+        font-weight: 700;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        display: inline-block;
+        text-align: center;
+        min-width: 80px;
+    }
+    
+    .product-count i {
+        margin-right: 0.3rem;
+    }
+    
+    .btn-action {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 0.3rem;
+        transition: all 0.3s ease;
+        border: none;
+        color: white;
+    }
+    
+    .btn-action.edit {
+        background: linear-gradient(135deg, #ffbe0b, #ff9f1c);
+        box-shadow: 0 5px 15px rgba(255, 190, 11, 0.3);
+    }
+    
+    .btn-action.delete {
+        background: linear-gradient(135deg, #ef476f, #d64161);
+        box-shadow: 0 5px 15px rgba(239, 71, 111, 0.3);
+    }
+    
+    .btn-action.view {
+        background: linear-gradient(135deg, #4cc9f0, #3a86ff);
+        box-shadow: 0 5px 15px rgba(76, 201, 240, 0.3);
+    }
+    
+    .btn-action:hover {
+        transform: translateY(-3px) rotate(8deg);
+    }
+    
+    .btn-action i {
+        font-size: 1.1rem;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-state i {
+        font-size: 5rem;
+        color: var(--gray);
+        opacity: 0.3;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state h5 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state p {
+        color: var(--gray);
+        margin-bottom: 2rem;
+    }
+    
+    .empty-state .btn-add {
+        display: inline-flex;
+        padding: 0.8rem 2rem;
+        font-size: 1rem;
+    }
+    
+    /* Pagination */
+    .pagination {
+        margin-top: 2rem;
+        justify-content: center;
+    }
+    
+    .page-item .page-link {
+        border: none;
+        padding: 0.8rem 1.2rem;
+        margin: 0 0.3rem;
+        border-radius: 12px;
+        color: var(--dark);
+        font-weight: 600;
+        transition: all 0.3s ease;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        color: white;
+        box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+    }
+    
+    .page-item .page-link:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    
+    <!-- Page Header -->
+    <div class="page-header" data-aos="fade-down">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1>
+                    <i class="bi bi-tags"></i>
+                    Gestion des Catégories
+                </h1>
+                <p>
+                    <i class="bi bi-grid-3x3-gap-fill"></i>
+                    Organisez et gérez toutes vos catégories de produits
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="date-badge">
+                    <i class="bi bi-calendar3 me-2"></i>
+                    {% now "l d F Y" %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-card-mini">
+                    <div class="stat-icon-mini">
+                        <i class="bi bi-tags"></i>
+                    </div>
+                    <div class="stat-content-mini">
+                        <h3>{{ categories|length }}</h3>
+                        <p>Catégories Total</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-card-mini">
+                    <div class="stat-icon-mini" style="background: linear-gradient(135deg, #06d6a0, #05b586);">
+                        <i class="bi bi-box"></i>
+                    </div>
+                    <div class="stat-content-mini">
+                        <h3>{{ total_produits|default:"0" }}</h3>
+                        <p>Produits Associés</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-card-mini">
+                    <div class="stat-icon-mini" style="background: linear-gradient(135deg, #ffbe0b, #ff9f1c);">
+                        <i class="bi bi-arrow-up-circle"></i>
+                    </div>
+                    <div class="stat-content-mini">
+                        <h3>+{{ nouvelles_categories|default:"0" }}</h3>
+                        <p>Ce Mois-ci</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Add Section -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8" data-aos="fade-right">
+            <form method="GET" action="">
+                <div class="search-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input type="text" 
+                           name="q" 
+                           placeholder="Rechercher une catégorie..." 
+                           value="{{ request.GET.q }}"
+                           class="border-0">
+                    <button type="submit">
+                        Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        {% if request.user.is_staff %}
+        <div class="col-md-4 text-md-end" data-aos="fade-left">
+            <a href="{% url 'ajouter_categorie' %}" class="btn-add">
+                <i class="bi bi-plus-circle"></i>
+                Nouvelle Catégorie
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Categories Table -->
+    <div class="table-container" data-aos="fade-up">
+        <div class="table-title">
+            <h4>
+                <i class="bi bi-list-ul"></i>
+                Liste des Catégories
+            </h4>
+            <span class="badge bg-primary">{{ categories|length }} catégorie(s)</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Catégorie</th>
+                        <th class="text-center">Description</th>
+                        <th class="text-center">Date Création</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for categorie in categories %}
+                    <tr>
+                        <td>
+                            <div class="category-name">
+                                <div class="category-icon">
+                                    <i class="bi bi-folder"></i>
+                                </div>
+                                <div class="category-info">
+                                    <h6>{{ categorie.nom }}</h6>
+                                    <small>
+                                        <i class="bi bi-hash"></i>
+                                        ID: #{{ categorie.id }}
+                                    </small>
+                                </div>
+                            </div>
+                        </td>
+                        
+                   
+                        
+                        <td class="text-center">
+                            <span class="text-muted">
+                                <i class="bi bi-card-text"></i>
+                                {{ categorie.description|default:"N/A" }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="text-muted">
+                                <i class="bi bi-calendar"></i>
+                                {{ categorie.date_creation|date:"d/m/Y"|default:"N/A" }}
+                            </span>
+                        </td>
+                        
+                        <td class="text-end">
+                            {% if request.user.is_staff %}
+                            <a href="{% url 'modifier_categorie' categorie.id %}" 
+                               class="btn-action edit"
+                               data-bs-toggle="tooltip" 
+                               title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'supprimer_categorie' categorie.id %}" 
+                               class="btn-action delete"
+                               data-bs-toggle="tooltip" 
+                               title="Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                         
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <i class="bi bi-folder"></i>
+                                <h5>Aucune catégorie disponible</h5>
+                                <p>Commencez par ajouter votre première catégorie</p>
+                                {% if request.user.is_staff %}
+                                <a href="{% url 'ajouter_categorie' %}" class="btn-add">
+                                    <i class="bi bi-plus-circle"></i>
+                                    Ajouter une catégorie
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if categories.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination">
+            {% if categories.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ categories.previous_page_number }}" aria-label="Previous">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for i in categories.paginator.page_range %}
+                {% if categories.number == i %}
+                <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                {% else %}
+                <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if categories.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ categories.next_page_number }}" aria-label="Next">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light border-0 rounded-4 p-3">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="mb-0 text-muted">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Les catégories vous aident à organiser vos produits
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <a href="{% url 'produit_list' %}" class="text-decoration-none me-3">
+                            <i class="bi bi-boxes me-1"></i>Voir produits
+                        </a>
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+    
+    // Animation for table rows
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach((row, index) => {
+        row.style.animation = `fadeIn 0.3s ease forwards ${index * 0.05}s`;
+        row.style.opacity = '0';
+    });
+    
+    // Search functionality
+    const searchInput = document.querySelector('input[name="q"]');
+    if (searchInput) {
+        searchInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                this.form.submit();
+            }
+        });
+    }
+</script>
+
+<style>
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}

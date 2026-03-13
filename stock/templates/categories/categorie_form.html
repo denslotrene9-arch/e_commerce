@@ -1,0 +1,564 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ajouter une Catégorie - StockApp Pro{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Page Container */
+    .page-wrapper {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+    
+    /* Form Card */
+    .form-card {
+        background: white;
+        border-radius: 40px;
+        box-shadow: 0 30px 60px rgba(67, 97, 238, 0.15);
+        overflow: hidden;
+        border: 1px solid rgba(67, 97, 238, 0.1);
+        animation: slideUp 0.5s ease;
+        backdrop-filter: blur(10px);
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Card Header */
+    .card-header-custom {
+        background: linear-gradient(135deg, var(--primary) 0%, #3a0ca3 100%);
+        padding: 2.5rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-header-custom::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: rotate 20s linear infinite;
+    }
+    
+    .card-header-custom::after {
+        content: '';
+        position: absolute;
+        bottom: -50%;
+        left: -50%;
+        width: 250px;
+        height: 250px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        animation: rotate 15s linear infinite reverse;
+    }
+    
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .header-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2.5rem;
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        animation: bounce 2s ease infinite;
+        position: relative;
+        z-index: 2;
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .header-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        position: relative;
+        z-index: 2;
+    }
+    
+    .header-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1rem;
+        font-weight: 500;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .header-subtitle i {
+        margin-right: 0.5rem;
+    }
+    
+    /* Card Body */
+    .card-body-custom {
+        padding: 2.5rem;
+        background: #f8fafc;
+    }
+    
+    /* Form Fields */
+    .form-group {
+        margin-bottom: 2rem;
+        position: relative;
+    }
+    
+    .form-label {
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.8rem;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-label i {
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+    
+    .form-control-custom {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 20px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+        color: var(--dark);
+    }
+    
+    .form-control-custom:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        outline: none;
+        transform: translateY(-2px);
+    }
+    
+    .form-control-custom:hover {
+        border-color: var(--primary);
+    }
+    
+    .form-control-custom::placeholder {
+        color: #a0aec0;
+        font-size: 0.95rem;
+    }
+    
+    /* Field with icon */
+    .input-icon-wrapper {
+        position: relative;
+    }
+    
+    .input-icon {
+        position: absolute;
+        left: 1.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary);
+        font-size: 1.2rem;
+        opacity: 0.7;
+    }
+    
+    .input-icon-wrapper .form-control-custom {
+        padding-left: 3.5rem;
+    }
+    
+    /* Field errors */
+    .field-errors {
+        margin-top: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(239, 71, 111, 0.1);
+        border-radius: 12px;
+        color: #ef476f;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-left: 3px solid #ef476f;
+        animation: shake 0.5s ease;
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+    
+    .field-errors i {
+        font-size: 1rem;
+    }
+    
+    /* Buttons */
+    .btn-group-custom {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2.5rem;
+    }
+    
+    .btn-cancel {
+        flex: 1;
+        background: white;
+        border: 2px solid #e2e8f0;
+        padding: 1rem;
+        border-radius: 20px;
+        font-weight: 700;
+        color: var(--gray);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-cancel:hover {
+        background: #f1f5f9;
+        border-color: var(--gray);
+        color: var(--dark);
+        transform: translateY(-2px);
+    }
+    
+    .btn-cancel i {
+        font-size: 1.1rem;
+    }
+    
+    .btn-submit {
+        flex: 1;
+        background: linear-gradient(135deg, #06d6a0, #05b586);
+        border: none;
+        padding: 1rem;
+        border-radius: 20px;
+        font-weight: 700;
+        color: white;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        box-shadow: 0 10px 20px rgba(6, 214, 160, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-submit::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn-submit:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(6, 214, 160, 0.4);
+    }
+    
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+    
+    .btn-submit i {
+        font-size: 1.2rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .btn-submit:hover i {
+        transform: rotate(360deg);
+    }
+    
+    /* Info Banner */
+    .info-banner {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.05), rgba(58, 12, 163, 0.05));
+        border-radius: 16px;
+        padding: 1rem;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px dashed var(--primary);
+    }
+    
+    .info-banner i {
+        font-size: 1.5rem;
+        color: var(--primary);
+        opacity: 0.7;
+    }
+    
+    .info-banner p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--gray);
+    }
+    
+    .info-banner strong {
+        color: var(--primary);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .card-body-custom {
+            padding: 1.5rem;
+        }
+        
+        .header-title {
+            font-size: 1.8rem;
+        }
+        
+        .btn-group-custom {
+            flex-direction: column;
+        }
+        
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 2rem;
+        }
+    }
+    
+    /* Loading Effect */
+    .btn-submit.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+    
+    .btn-submit.loading i {
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Success Animation */
+    .success-check {
+        width: 60px;
+        height: 60px;
+        background: #06d6a0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        margin: 0 auto 1rem;
+        animation: scaleIn 0.5s ease;
+    }
+    
+    @keyframes scaleIn {
+        from {
+            transform: scale(0);
+        }
+        to {
+            transform: scale(1);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                
+                <!-- Form Card -->
+                <div class="form-card">
+                    
+                    <!-- Card Header -->
+                    <div class="card-header-custom text-center">
+                        <div class="header-icon">
+                            <i class="bi bi-folder-plus"></i>
+                        </div>
+                        <h1 class="header-title">Nouvelle Catégorie</h1>
+                        <p class="header-subtitle">
+                            <i class="bi bi-info-circle"></i>
+                            Ajoutez une nouvelle catégorie pour organiser vos produits
+                        </p>
+                    </div>
+                    
+                    <!-- Card Body -->
+                    <div class="card-body-custom">
+                        
+                        <form method="POST" id="categorieForm" >
+                            {% csrf_token %}
+                            
+                            {% for field in form %}
+                            <div class="form-group">
+                                <label class="form-label">
+                        
+                                    {{ field.label }}
+                                </label>
+                                
+                                <div class="input-icon-wrapper">
+                                   
+                                    {{ field }}
+                                </div>
+                                
+                                {% if field.help_text %}
+                                <small class="text-muted d-block mt-2">
+                                    <i class="bi bi-question-circle me-1"></i>
+                                    {{ field.help_text }}
+                                </small>
+                                {% endif %}
+                                
+                                {% if field.errors %}
+                                <div class="field-errors">
+                                    <i class="bi bi-exclamation-triangle-fill"></i>
+                                    {% for error in field.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                            
+                            <!-- Info Banner -->
+                            <div class="info-banner">
+                                <i class="bi bi-lightbulb"></i>
+                                <p>
+                                    <strong>💡 Conseil :</strong> 
+                                    Utilisez des noms clairs et descriptifs pour vos catégories. 
+                                    Exemple: "Électronique", "Vêtements", "Alimentation"
+                                </p>
+                            </div>
+                            
+                            <!-- Buttons -->
+                            <div class="btn-group-custom">
+                                <a href="{% url 'categorie_list' %}" 
+                                   class="btn-cancel">
+                                    <i class="bi bi-x-lg"></i>
+                                    Annuler
+                                </a>
+                                
+                                <button type="submit" 
+                                        class="btn-submit" 
+                                        id="submitBtn">
+                                    <i class="bi bi-check-lg"></i>
+                                    Enregistrer
+                                </button>
+                            </div>
+                        </form>
+                        
+                       
+                        
+                    </div>
+                </div>
+                
+                <!-- Back to List Link -->
+                <div class="text-center mt-4">
+                    <a href="{% url 'categorie_list' %}" class="text-decoration-none">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Retour à la liste des catégories
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-resize textarea if exists
+    document.addEventListener('DOMContentLoaded', function() {
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(textarea => {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+            
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        });
+        
+        // Add loading animation on form submit
+        const form = document.getElementById('categorieForm');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (form && submitBtn) {
+            form.addEventListener('submit', function(e) {
+                submitBtn.classList.add('loading');
+                submitBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Enregistrement...';
+            });
+        }
+        
+        // Focus on first input
+        const firstInput = document.querySelector('.form-control-custom');
+        if (firstInput) {
+            firstInput.focus();
+        }
+    });
+    
+    // Prevent double submission
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (this.classList.contains('submitted')) {
+                e.preventDefault();
+            } else {
+                this.classList.add('submitted');
+            }
+        });
+    });
+    
+    // Character counter for input
+    const inputs = document.querySelectorAll('input[type="text"]');
+    inputs.forEach(input => {
+        if (input.maxLength > 0) {
+            const counter = document.createElement('small');
+            counter.className = 'text-muted float-end mt-1';
+            counter.innerHTML = `<i class="bi bi-fonts"></i> ${input.value.length}/${input.maxLength}`;
+            input.parentElement.appendChild(counter);
+            
+            input.addEventListener('input', function() {
+                counter.innerHTML = `<i class="bi bi-fonts"></i> ${this.value.length}/${this.maxLength}`;
+            });
+        }
+    });
+</script>
+{% endblock %}

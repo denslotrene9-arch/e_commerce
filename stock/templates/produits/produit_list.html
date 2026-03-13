@@ -1,0 +1,896 @@
+{% extends 'base.html' %} 
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2A4B7C;
+        --primary-light: #3A6A9C;
+        --primary-dark: #1A2F4F;
+        --secondary: #5B8CBF;
+        --accent: #7FB0D9;
+        --success: #28a745;
+        --warning: #ffc107;
+        --danger: #dc3545;
+        --dark: #1E2A3A;
+        --gray: #6c757d;
+        --light-gray: #f8f9fa;
+        --white: #ffffff;
+        --shadow-sm: 0 2px 4px rgba(0,0,0,0.02);
+        --shadow-md: 0 4px 6px rgba(0,0,0,0.05);
+        --shadow-lg: 0 10px 15px rgba(0,0,0,0.03);
+        --shadow-xl: 0 20px 25px rgba(0,0,0,0.02);
+        --border-radius: 16px;
+        --border-radius-sm: 12px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: #f5f7fa;
+    }
+
+    .container-custom {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+
+    /* Header Minimal */
+    .page-header {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        border: 1px solid rgba(42, 75, 124, 0.05);
+    }
+
+    .header-title {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin: 0;
+        letter-spacing: -0.02em;
+    }
+
+    .header-title i {
+        color: var(--primary);
+        margin-right: 0.75rem;
+        font-size: 1.6rem;
+    }
+
+    .header-badge {
+        background: var(--light-gray);
+        color: var(--primary);
+        padding: 0.4rem 1rem;
+        border-radius: 40px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-left: 1rem;
+        border: 1px solid rgba(42, 75, 124, 0.1);
+    }
+
+    .btn-add {
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        padding: 0.7rem 1.5rem;
+        border-radius: 40px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-add:hover {
+        background: var(--primary-light);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+        color: var(--white);
+        text-decoration: none;
+    }
+
+    /* Search Section */
+    .search-section {
+        background: var(--white);
+        border-radius: 60px;
+        padding: 0.3rem;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        border: 1px solid rgba(42, 75, 124, 0.1);
+        transition: all 0.2s ease;
+    }
+
+    .search-section:focus-within {
+        box-shadow: 0 0 0 3px rgba(42, 75, 124, 0.1);
+        border-color: var(--primary);
+    }
+
+    .search-icon {
+        background: transparent;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gray);
+        font-size: 1.1rem;
+    }
+
+    .search-input {
+        flex: 1;
+        border: none;
+        padding: 0.7rem 0.5rem 0.7rem 0;
+        font-size: 0.95rem;
+        background: transparent;
+        color: var(--dark);
+    }
+
+    .search-input:focus {
+        outline: none;
+    }
+
+    .search-input::placeholder {
+        color: var(--gray);
+        font-weight: 300;
+    }
+
+    .search-btn {
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        padding: 0.7rem 1.8rem;
+        border-radius: 40px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-right: 0.3rem;
+    }
+
+    .search-btn:hover {
+        background: var(--primary-light);
+        transform: translateX(2px);
+    }
+
+    /* Filter Section */
+    .filter-section {
+        background: var(--white);
+        border-radius: var(--border-radius-sm);
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(42, 75, 124, 0.05);
+    }
+
+    .filter-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--gray);
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .filter-title i {
+        color: var(--primary);
+        margin-right: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .category-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: center;
+    }
+
+    .category-filter {
+        padding: 0.5rem 1.2rem;
+        border-radius: 40px;
+        background: var(--light-gray);
+        color: var(--dark);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+    }
+
+    .category-filter:hover {
+        background: var(--primary);
+        color: var(--white);
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    .category-filter.active {
+        background: var(--primary);
+        color: var(--white);
+        border-color: var(--white);
+    }
+
+    .category-filter i {
+        margin-right: 0.4rem;
+        font-size: 0.8rem;
+    }
+
+    .clear-filter {
+        background: transparent;
+        color: var(--gray);
+        padding: 0.5rem 1.2rem;
+        border-radius: 40px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 400;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(42, 75, 124, 0.1);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .clear-filter:hover {
+        background: var(--light-gray);
+        color: var(--danger);
+        border-color: var(--danger);
+        text-decoration: none;
+    }
+
+    /* Results Info */
+    .results-info {
+        background: var(--white);
+        border-radius: var(--border-radius-sm);
+        padding: 1rem 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(42, 75, 124, 0.05);
+    }
+
+    .results-count {
+        color: var(--gray);
+        font-size: 0.95rem;
+    }
+
+    .results-count strong {
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-right: 0.2rem;
+    }
+
+    .active-filters {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-tag {
+        background: rgba(42, 75, 124, 0.05);
+        color: var(--primary);
+        padding: 0.4rem 1rem;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid rgba(42, 75, 124, 0.1);
+    }
+
+    .filter-tag i:last-child {
+        cursor: pointer;
+        transition: color 0.2s ease;
+        font-size: 0.8rem;
+    }
+
+    .filter-tag i:last-child:hover {
+        color: var(--danger);
+    }
+
+    /* Products Grid */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    /* Product Card */
+    .product-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: all 0.2s ease;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(42, 75, 124, 0.05);
+        cursor: pointer;
+        animation: fadeIn 0.4s ease forwards;
+        opacity: 0;
+    }
+
+    .product-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(42, 75, 124, 0.1);
+    }
+
+    /* Animation delays */
+    .product-card:nth-child(1) { animation-delay: 0.05s; }
+    .product-card:nth-child(2) { animation-delay: 0.1s; }
+    .product-card:nth-child(3) { animation-delay: 0.15s; }
+    .product-card:nth-child(4) { animation-delay: 0.2s; }
+    .product-card:nth-child(5) { animation-delay: 0.25s; }
+    .product-card:nth-child(6) { animation-delay: 0.3s; }
+    .product-card:nth-child(7) { animation-delay: 0.35s; }
+    .product-card:nth-child(8) { animation-delay: 0.4s; }
+    .product-card:nth-child(9) { animation-delay: 0.45s; }
+    .product-card:nth-child(10) { animation-delay: 0.5s; }
+    .product-card:nth-child(11) { animation-delay: 0.55s; }
+    .product-card:nth-child(12) { animation-delay: 0.6s; }
+
+    /* Product Image */
+    .product-image-container {
+        position: relative;
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+        background: var(--light-gray);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.03);
+    }
+
+    .no-image {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f0f2f5 0%, #e6e9f0 100%);
+        color: var(--gray);
+        font-size: 3rem;
+    }
+
+    /* Badges */
+    .category-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(4px);
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--dark);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        z-index: 2;
+    }
+
+    .stock-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        z-index: 2;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .stock-high {
+        background: rgba(40, 167, 69, 0.1);
+        color: #1e7e34;
+        border: 1px solid rgba(40, 167, 69, 0.2);
+    }
+
+    .stock-medium {
+        background: rgba(255, 193, 7, 0.1);
+        color: #856404;
+        border: 1px solid rgba(255, 193, 7, 0.2);
+    }
+
+    .stock-low {
+        background: rgba(220, 53, 69, 0.1);
+        color: #721c24;
+        border: 1px solid rgba(220, 53, 69, 0.2);
+    }
+
+    /* Product Info */
+    .product-info {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .product-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .product-description {
+        color: var(--gray);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Price Section */
+    .product-price-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 0.8rem;
+        margin-bottom: 0.8rem;
+        border-top: 1px solid rgba(42, 75, 124, 0.05);
+    }
+
+    .price-label {
+        color: var(--gray);
+        font-size: 0.8rem;
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .product-price {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .product-price small {
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: var(--gray);
+    }
+
+    /* Quantity Info */
+    .quantity-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--gray);
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+    }
+
+    .quantity-info i {
+        color: var(--primary);
+        opacity: 0.7;
+    }
+
+    .quantity-info strong {
+        color: var(--dark);
+        font-weight: 600;
+    }
+
+    /* Actions */
+    .product-actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: auto;
+    }
+
+    .action-btn {
+        flex: 1;
+        padding: 0.6rem;
+        border-radius: 40px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        text-align: center;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+    }
+
+    .btn-edit {
+        background: rgba(42, 75, 124, 0.05);
+        color: var(--primary);
+        border: 1px solid rgba(42, 75, 124, 0.1);
+    }
+
+    .btn-edit:hover {
+        background: var(--primary);
+        color: var(--white);
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    .btn-delete {
+        background: rgba(220, 53, 69, 0.05);
+        color: var(--danger);
+        border: 1px solid rgba(220, 53, 69, 0.1);
+    }
+
+    .btn-delete:hover {
+        background: var(--danger);
+        color: var(--white);
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    /* Empty State */
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        color: var(--primary);
+        opacity: 0.3;
+    }
+
+    .empty-state-text {
+        color: var(--gray);
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+        display: none;
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .loading-spinner.active {
+        display: block;
+    }
+
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(42, 75, 124, 0.1);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .container-custom {
+            padding: 1rem;
+        }
+        
+        .page-header {
+            padding: 1.2rem;
+        }
+        
+        .header-title {
+            font-size: 1.4rem;
+        }
+        
+        .header-title i {
+            font-size: 1.3rem;
+        }
+        
+        .search-section {
+            flex-wrap: wrap;
+            background: var(--white);
+            padding: 0.5rem;
+        }
+        
+        .search-btn {
+            width: 100%;
+            margin: 0.3rem 0 0 0;
+            justify-content: center;
+        }
+        
+        .products-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .product-actions {
+            flex-direction: column;
+        }
+        
+        .results-info {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .category-filters {
+            justify-content: flex-start;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+        
+        .category-filter {
+            white-space: nowrap;
+        }
+    }
+</style>
+
+<div class="container-custom">
+    <!-- Header Section Minimal -->
+    <div class="page-header">
+        <div class="d-flex align-items-center">
+            <h1 class="header-title">
+                <i class="fas fa-box"></i>Produits
+            </h1>
+            <span class="header-badge">
+                <i class="fas fa-cube"></i>{{ produits|length }} articles
+            </span>
+        </div>
+        
+        {% if request.user.is_staff %}
+        <a href="{% url 'ajouter_produit' %}" class="btn-add">
+            <i class="fas fa-plus"></i>Nouveau produit
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search Section -->
+    <form method="GET" action="{% url 'produit_list' %}" id="searchForm">
+        <div class="search-section">
+            <div class="search-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <input type="text" 
+                   name="q" 
+                   class="search-input" 
+                   placeholder="Rechercher un produit..." 
+                   value="{{ request.GET.q }}"
+                   autocomplete="off">
+            <button type="submit" class="search-btn">
+                <span>Rechercher</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+
+
+
+    <!-- Results Info -->
+    <div class="results-info">
+        <div class="results-count">
+            <i class="fas fa-box me-2" style="color: var(--primary);"></i>
+            <strong>{{ produits|length }}</strong> résultat{% if produits|length > 1 %}s{% endif %}
+        </div>
+        
+        <div class="active-filters">
+            {% if request.GET.q %}
+            <span class="filter-tag">
+                <i class="fas fa-search"></i>
+                "{{ request.GET.q }}"
+                <a href="?{% if request.GET.categorie %}categorie={{ request.GET.categorie }}{% endif %}" style="color: inherit;">
+                    <i class="fas fa-times"></i>
+                </a>
+            </span>
+            {% endif %}
+            
+            {% if request.GET.categorie %}
+            {% for categorie in categories %}
+                {% if categorie.id|stringformat:'s' == request.GET.categorie %}
+                <span class="filter-tag">
+                    <i class="fas fa-tag"></i>
+                    {{ categorie.nom }}
+                    <a href="?{% if request.GET.q %}q={{ request.GET.q }}{% endif %}" style="color: inherit;">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </span>
+                {% endif %}
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+
+
+    <!-- Products Grid -->
+    <div class="products-grid" id="productsGrid">
+        {% for produit in produits %}
+        <div class="product-card" onclick="window.location.href='{% url 'detail_produit' produit.id %}'">
+            <!-- Product Image -->
+            <div class="product-image-container">
+                {% if produit.image %}
+                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="product-image">
+                {% else %}
+                <div class="no-image">
+                    <i class="fas fa-image"></i>
+                </div>
+                {% endif %}
+                
+                <!-- Category Badge -->
+                <span class="category-badge">
+                    <i class="fas fa-tag me-1"></i>{{ produit.categorie.nom|default:"Non catégorisé" }}
+                </span>
+                
+                <!-- Stock Badge -->
+                {% if produit.stock > 10 %}
+                <span class="stock-badge stock-high">
+                    <i class="fas fa-check-circle me-1"></i>{{ produit.stock }} en stock
+                </span>
+                {% elif produit.stock > 0 %}
+                <span class="stock-badge stock-medium">
+                    <i class="fas fa-exclamation-circle me-1"></i>{{ produit.stock }} restants
+                </span>
+                {% else %}
+                <span class="stock-badge stock-low">
+                    <i class="fas fa-times-circle me-1"></i>Rupture
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div class="product-info">
+                <h3 class="product-name">{{ produit.nom }}</h3>
+                
+                <p class="product-description">
+                    {{ produit.description|default:"Aucune description"|truncatechars:80 }}
+                </p>
+                
+                <!-- Price -->
+                <div class="product-price-section">
+                    <span class="price-label">Prix</span>
+                    <span class="product-price">{{ produit.prix }} <small>Gdes</small></span>
+                </div>
+                
+                <!-- Quantity -->
+                <div class="quantity-info">
+                    <i class="fas fa-box"></i>
+                    <span>Quantité: <strong>{{ produit.stock }}</strong> unité{% if produit.stock > 1 %}s{% endif %}</span>
+                </div>
+                
+                <!-- Actions -->
+                {% if request.user.is_staff %}
+                <div class="product-actions" onclick="event.stopPropagation();">
+                    <a href="{% url 'modifier_produit' produit.id %}" class="action-btn btn-edit" onclick="event.stopPropagation();">
+                        <i class="fas fa-edit"></i>
+                        <span>Modifier</span>
+                    </a>
+                    <a href="{% url 'delete_produit' produit.id %}" class="action-btn btn-delete" onclick="event.stopPropagation(); return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Supprimer</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-box-open"></i>
+            </div>
+            <div class="empty-state-text">
+                {% if request.GET.q or request.GET.categorie %}
+                Aucun produit ne correspond à votre recherche
+                {% else %}
+                Aucun produit disponible
+                {% endif %}
+            </div>
+            {% if request.GET.q or request.GET.categorie %}
+            <a href="{% url 'produit_list' %}" class="btn-add" style="display: inline-block;">
+                <i class="fas fa-undo-alt me-2"></i>Voir tous les produits
+            </a>
+            {% elif request.user.is_staff %}
+            <a href="{% url 'ajouter_produit' %}" class="btn-add" style="display: inline-block;">
+                <i class="fas fa-plus me-2"></i>Ajouter un produit
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Stop propagation pour les boutons d'action
+        const actionButtons = document.querySelectorAll('.product-actions a, .product-actions button');
+        actionButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+        
+        // Loading spinner
+        const searchForm = document.getElementById('searchForm');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const productsGrid = document.getElementById('productsGrid');
+        
+        if (searchForm) {
+            searchForm.addEventListener('submit', function(e) {
+                loadingSpinner.classList.add('active');
+                productsGrid.style.opacity = '0.3';
+                productsGrid.style.transition = 'opacity 0.2s ease';
+            });
+        }
+        
+        // Auto-search avec debounce (optionnel)
+        const searchInput = document.querySelector('.search-input');
+        let searchTimeout;
+        
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    if (this.value.length >= 3 || this.value.length === 0) {
+                        document.getElementById('searchForm').submit();
+                    }
+                }, 600);
+            });
+        }
+    });
+</script>
+{% endblock %}

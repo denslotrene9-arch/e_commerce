@@ -1,0 +1,732 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2A4B7C;
+        --primary-light: #3A6A9C;
+        --primary-dark: #1A2F4F;
+        --secondary: #5B8CBF;
+        --accent: #7FB0D9;
+        --success: #28a745;
+        --warning: #ffc107;
+        --danger: #dc3545;
+        --info: #17a2b8;
+        --dark: #1E2A3A;
+        --gray: #6c757d;
+        --light-gray: #f8f9fa;
+        --white: #ffffff;
+        --shadow-sm: 0 2px 4px rgba(0,0,0,0.02);
+        --shadow-md: 0 4px 6px rgba(0,0,0,0.05);
+        --shadow-lg: 0 10px 15px rgba(0,0,0,0.03);
+        --border-radius: 20px;
+        --border-radius-sm: 14px;
+    }
+
+    body {
+        background-color: #f5f7fa;
+    }
+
+    .container-custom {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    /* Carte principale */
+    .order-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        border: 1px solid rgba(42, 75, 124, 0.05);
+        animation: slideIn 0.4s ease forwards;
+    }
+
+    /* En-tête de la commande */
+    .order-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        padding: 2rem;
+        color: var(--white);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .order-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .order-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .order-title i {
+        font-size: 2rem;
+        opacity: 0.9;
+    }
+
+    .order-number {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .order-number i {
+        font-size: 1rem;
+    }
+
+    /* Badge de statut */
+    .status-badge-container {
+        position: relative;
+        z-index: 2;
+        display: inline-block;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: 0.3px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: var(--white);
+    }
+
+    .status-badge i {
+        font-size: 1rem;
+    }
+
+    /* Timeline de suivi */
+    .timeline-container {
+        background: var(--white);
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid rgba(42, 75, 124, 0.05);
+    }
+
+    .timeline {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: rgba(42, 75, 124, 0.1);
+        z-index: 1;
+    }
+
+    .timeline-step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        flex: 1;
+    }
+
+    .step-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--white);
+        border: 2px solid rgba(42, 75, 124, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        color: var(--gray);
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .step-icon.completed {
+        background: var(--success);
+        border-color: var(--success);
+        color: var(--white);
+    }
+
+    .step-icon.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: var(--white);
+        box-shadow: 0 0 0 5px rgba(42, 75, 124, 0.2);
+    }
+
+    .step-label {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--gray);
+    }
+
+    .step-label.completed {
+        color: var(--success);
+    }
+
+    .step-label.active {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    /* Corps de la commande */
+    .order-body {
+        padding: 2rem;
+    }
+
+    /* Grille d'informations */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-card {
+        background: var(--light-gray);
+        border-radius: var(--border-radius-sm);
+        padding: 1.5rem;
+        border: 1px solid rgba(42, 75, 124, 0.05);
+        transition: all 0.2s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: rgba(42, 75, 124, 0.1);
+    }
+
+    .info-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 1px solid rgba(42, 75, 124, 0.1);
+    }
+
+    .info-title i {
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    .info-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .info-icon-small {
+        width: 32px;
+        height: 32px;
+        background: rgba(42, 75, 124, 0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 0.9rem;
+    }
+
+    .info-text {
+        flex: 1;
+    }
+
+    .info-label {
+        color: var(--gray);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .info-value {
+        color: var(--dark);
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    /* Section produits */
+    .products-section {
+        background: var(--light-gray);
+        border-radius: var(--border-radius-sm);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(42, 75, 124, 0.05);
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-title i {
+        color: var(--primary);
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .products-table th {
+        text-align: left;
+        padding: 0.8rem;
+        color: var(--gray);
+        font-weight: 500;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        border-bottom: 1px solid rgba(42, 75, 124, 0.1);
+    }
+
+    .products-table td {
+        padding: 0.8rem;
+        border-bottom: 1px solid rgba(42, 75, 124, 0.05);
+    }
+
+    .products-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .product-name {
+        font-weight: 500;
+        color: var(--dark);
+    }
+
+    .product-quantity {
+        color: var(--gray);
+    }
+
+    .product-total {
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    /* Récapitulatif */
+    .summary-section {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        border-radius: var(--border-radius-sm);
+        padding: 1.5rem;
+        color: var(--white);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .summary-label {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+
+    .summary-total {
+        font-size: 2rem;
+        font-weight: 700;
+        display: flex;
+        align-items: baseline;
+        gap: 0.3rem;
+    }
+
+    .summary-total small {
+        font-size: 1rem;
+        font-weight: 400;
+        opacity: 0.7;
+    }
+
+    /* Actions */
+    .actions-section {
+        display: flex;
+        gap: 1rem;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-back {
+        background: transparent;
+        color: var(--gray);
+        padding: 0.8rem 1.8rem;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid rgba(42, 75, 124, 0.2);
+    }
+
+    .btn-back:hover {
+        background: var(--light-gray);
+        color: var(--primary);
+        transform: translateX(-3px);
+        text-decoration: none;
+        border-color: var(--primary);
+    }
+
+    .btn-back i {
+        transition: transform 0.2s ease;
+    }
+
+    .btn-back:hover i {
+        transform: translateX(-3px);
+    }
+
+    .btn-print {
+        background: var(--primary);
+        color: var(--white);
+        padding: 0.8rem 1.8rem;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+    }
+
+    .btn-print:hover {
+        background: var(--primary-light);
+        transform: translateY(-2px);
+        color: var(--white);
+        text-decoration: none;
+        box-shadow: var(--shadow-md);
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .container-custom {
+            padding: 0 1rem;
+            margin: 1rem auto;
+        }
+
+        .order-header {
+            padding: 1.5rem;
+        }
+
+        .order-title {
+            font-size: 1.5rem;
+        }
+
+        .order-title i {
+            font-size: 1.5rem;
+        }
+
+        .timeline-container {
+            padding: 1rem;
+        }
+
+        .timeline {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .timeline::before {
+            display: none;
+        }
+
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+        }
+
+        .step-icon {
+            margin: 0;
+        }
+
+        .order-body {
+            padding: 1.5rem;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .products-table {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .summary-section {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .actions-section {
+            flex-direction: column;
+        }
+
+        .btn-back, .btn-print {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container-custom">
+    <!-- Carte principale de la commande -->
+    <div class="order-card">
+        <!-- En-tête avec numéro de commande et statut -->
+        <div class="order-header">
+            <div class="order-title">
+                <i class="fas fa-check-circle"></i>
+                Details commandes
+            </div>
+            <div class="order-number">
+                <i class="fas fa-hashtag"></i>
+                {{ commande.numero_commande }}
+            </div>
+            <div class="status-badge-container">
+                <span class="status-badge">
+                    <i class="fas 
+                        {% if commande.statut == 'en_attente' %}fa-clock
+                        {% elif commande.statut == 'confirmee' %}fa-check-circle
+                        {% elif commande.statut == 'expediee' %}fa-truck
+                        {% elif commande.statut == 'livree' %}fa-check-double
+                        {% elif commande.statut == 'annulee' %}fa-times-circle
+                        {% endif %}">
+                    </i>
+                    {{ commande.get_statut_display }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Timeline de suivi (si commande non annulée) -->
+        {% if commande.statut != 'annulee' %}
+        <div class="timeline-container">
+            <div class="timeline">
+                <div class="timeline-step">
+                    <div class="step-icon {% if commande.statut != 'en_attente' %}completed{% elif commande.statut == 'en_attente' %}active{% endif %}">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="step-label {% if commande.statut == 'en_attente' %}active{% endif %}">Confirmée</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="step-icon {% if commande.statut == 'expediee' or commande.statut == 'livree' %}completed{% elif commande.statut == 'expediee' %}active{% endif %}">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="step-label {% if commande.statut == 'expediee' %}active{% endif %}">Expédiée</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="step-icon {% if commande.statut == 'livree' %}completed{% endif %}">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="step-label {% if commande.statut == 'livree' %}active{% endif %}">Livrée</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Corps de la commande -->
+        <div class="order-body">
+            <!-- Grille d'informations -->
+            <div class="info-grid">
+                <!-- Informations de livraison -->
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-truck"></i>
+                        Livraison
+                    </div>
+                    <div class="info-content">
+                        <div class="info-row">
+                            <div class="info-icon-small">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="info-text">
+                                <div class="info-label">Destinataire</div>
+                                <div class="info-value">{{ commande.nom_complet }}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon-small">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="info-text">
+                                <div class="info-label">Adresse</div>
+                                <div class="info-value">{{ commande.adresse }}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon-small">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="info-text">
+                                <div class="info-label">Téléphone</div>
+                                <div class="info-value">{{ commande.telephone }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations de commande -->
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-shopping-bag"></i>
+                        Détails de la commande
+                    </div>
+                    <div class="info-content">
+                        <div class="info-row">
+                            <div class="info-icon-small">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <div class="info-text">
+                                <div class="info-label">Date</div>
+                                <div class="info-value">{{ commande.date_commande|date:"d F Y" }}</div>
+                                <small style="color: var(--gray);">{{ commande.date_commande|date:"H:i" }}</small>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon-small">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="info-text">
+                                <div class="info-label">Articles</div>
+                                <div class="info-value">{{ items|length }} produit{% if items|length > 1 %}s{% endif %}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section produits -->
+            <div class="products-section">
+                <div class="section-title">
+                    <i class="fas fa-boxes"></i>
+                    Produits commandés
+                </div>
+                
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td class="product-name">{{ item.nom_produit }}</td>
+                            <td class="product-quantity">x{{ item.quantite }}</td>
+                            <td class="product-quantity">{{ item.prix_unitaire|default:"—" }} HTG</td>
+                            <td class="product-total">{{ item.total }} HTG</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Récapitulatif -->
+            <div class="summary-section">
+                <span class="summary-label">Total de la commande</span>
+                <span class="summary-total">
+                    {{ commande.total }} 
+                    <small>HTG</small>
+                </span>
+            </div>
+
+            <!-- Actions -->
+            <div class="actions-section">
+                <a href="{% url 'mes_commandes' %}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour à mes commandes
+                </a>
+                <button onclick="window.print()" class="btn-print">
+                    <i class="fas fa-print"></i>
+                    Imprimer la facture
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animation subtile au survol des lignes de produits
+        const productRows = document.querySelectorAll('.products-table tbody tr');
+        productRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = 'rgba(42, 75, 124, 0.02)';
+            });
+            row.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // Formatage de la date
+        const dateElement = document.querySelector('.info-value small');
+        if (dateElement) {
+            // Déjà fait dans le template
+        }
+    });
+</script>
+{% endblock %}

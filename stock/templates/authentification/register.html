@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height:80vh;">
+
+    <div class="card shadow-lg border-0" 
+         style="width: 450px; border-radius:15px;">
+
+        <!-- Header -->
+        <div class="card-header bg-success text-white text-center"
+             style="border-radius:15px 15px 0 0;">
+            <h4 class="mb-0">📝 Créer un Compte</h4>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.password1.label_tag }}
+                    {{ form.password1 }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.password2.label_tag }}
+                    {{ form.password2 }}
+                </div>
+
+                <button type="submit" 
+                        class="btn btn-success w-100 shadow-sm">
+                    🚀 S'inscrire
+                </button>
+            </form>
+
+            <hr>
+
+            <p class="text-center mb-0">
+                Déjà inscrit ?
+                <a href="{% url 'login' %}" 
+                   class="text-decoration-none fw-bold text-primary">
+                    Se connecter
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

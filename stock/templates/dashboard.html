@@ -1,0 +1,730 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Administrateur - StockApp Pro{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Cards Statistiques */
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(67, 97, 238, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(67, 97, 238, 0.2);
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200px;
+        height: 200px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 50%;
+        opacity: 0.1;
+        transition: all 0.5s ease;
+    }
+    
+    .stat-card:hover::before {
+        transform: scale(1.5);
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        color: white;
+        font-size: 1.8rem;
+        box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+    }
+    
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--dark);
+        margin-bottom: 0.2rem;
+        line-height: 1.2;
+    }
+    
+    .stat-label {
+        color: var(--gray);
+        font-weight: 500;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-trend {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .trend-up {
+        background: rgba(6, 214, 160, 0.1);
+        color: #06d6a0;
+    }
+    
+    .trend-down {
+        background: rgba(239, 71, 111, 0.1);
+        color: #ef476f;
+    }
+    
+    /* Charts */
+    .chart-container {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .chart-title i {
+        margin-right: 0.7rem;
+        color: var(--primary);
+        font-size: 1.4rem;
+    }
+    
+    /* Tables */
+    .table-container {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .table-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .table-title i {
+        margin-right: 0.7rem;
+        color: var(--primary);
+    }
+    
+    .btn-view-all {
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        color: white;
+        border: none;
+        padding: 0.5rem 1.2rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-view-all:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        color: white;
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table thead th {
+        border-top: none;
+        border-bottom: 2px solid rgba(67, 97, 238, 0.2);
+        color: var(--gray);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .table tbody td {
+        vertical-align: middle;
+        padding: 1rem 0.5rem;
+        color: var(--dark);
+        font-weight: 500;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-success {
+        background: rgba(6, 214, 160, 0.1);
+        color: #06d6a0;
+    }
+    
+    .status-warning {
+        background: rgba(255, 209, 102, 0.1);
+        color: #ffbe0b;
+    }
+    
+    .status-danger {
+        background: rgba(239, 71, 111, 0.1);
+        color: #ef476f;
+    }
+    
+    .stock-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 0.5rem;
+    }
+    
+    .stock-good {
+        background: #06d6a0;
+        box-shadow: 0 0 10px rgba(6, 214, 160, 0.5);
+    }
+    
+    .stock-low {
+        background: #ffbe0b;
+        box-shadow: 0 0 10px rgba(255, 190, 11, 0.5);
+    }
+    
+    .stock-empty {
+        background: #ef476f;
+        box-shadow: 0 0 10px rgba(239, 71, 111, 0.5);
+    }
+    
+    /* Quick Actions */
+    .quick-actions {
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        border-radius: 20px;
+        padding: 2rem;
+        color: white;
+        margin-top: 2rem;
+    }
+    
+    .quick-actions-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+    
+    .action-btn {
+        background: rgba(255,255,255,0.2);
+        border: 1px solid rgba(255,255,255,0.3);
+        color: white;
+        padding: 1rem;
+        border-radius: 15px;
+        text-align: center;
+        transition: all 0.3s ease;
+        display: block;
+        text-decoration: none;
+    }
+    
+    .action-btn:hover {
+        background: white;
+        color: var(--primary);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .action-btn i {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .action-btn span {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    /* Welcome Banner */
+    .welcome-banner {
+        background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        border-radius: 30px;
+        padding: 2.5rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .welcome-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    
+    .welcome-banner h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+    
+    .welcome-banner p {
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+    
+    .date-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        display: inline-block;
+        font-weight: 500;
+    }
+    
+    /* Progress Bars */
+    .progress-custom {
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(0,0,0,0.05);
+        margin: 0.5rem 0;
+    }
+    
+    .progress-bar-custom {
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner" data-aos="fade-down">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1>
+                    <i class="bi bi-shield-shaded me-3"></i>
+                    Bonjour, {{ user.username }}!
+                </h1>
+                <p class="mb-0">
+                    <i class="bi bi-graph-up-arrow me-2"></i>
+                    Bienvenue dans votre espace d'administration. Voici un résumé de votre activité aujourd'hui.
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="date-badge">
+                    <i class="bi bi-calendar3 me-2"></i>
+                    {% now "l d F Y" %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div class="stat-value">{{ total_produits }}</div>
+                <div class="stat-label">Produits Totals</div>
+                <div class="stat-trend trend-up">
+                    <i class="bi bi-arrow-up me-1"></i>+12%
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-tags"></i>
+                </div>
+                <div class="stat-value">{{ total_categories }}</div>
+                <div class="stat-label">Catégories</div>
+                <div class="stat-trend trend-up">
+                    <i class="bi bi-arrow-up me-1"></i>+5%
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="stat-value">{{ total_users }}</div>
+                <div class="stat-label">Utilisateurs</div>
+                <div class="stat-trend trend-up">
+                    <i class="bi bi-arrow-up me-1"></i>+8%
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <div class="stat-value">{{ valeur_totale|floatformat:0 }} Gdes</div>
+                <div class="stat-label">Valeur Stock</div>
+                <div class="stat-trend trend-up">
+                    <i class="bi bi-arrow-up me-1"></i>+15%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="stat-card">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon me-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                        <i class="bi bi-box"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">{{ total_stock }}</div>
+                        <div class="stat-label">Unités en Stock</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="stat-card">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon me-3" style="width: 50px; height: 50px; font-size: 1.5rem; background: #ef476f;">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">{{ produits_rupture }}</div>
+                        <div class="stat-label">En Rupture</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="stat-card">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon me-3" style="width: 50px; height: 50px; font-size: 1.5rem; background: #ffbe0b;">
+                        <i class="bi bi-exclamation-diamond"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">{{ produits_faible }}</div>
+                        <div class="stat-label">Stock Faible</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Stats -->
+    <div class="row">
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="chart-container">
+                <div class="chart-title">
+                    <i class="bi bi-pie-chart"></i>
+                    Répartition par Catégorie
+                </div>
+                <canvas id="categoryChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+        
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="chart-container">
+                <div class="chart-title">
+                    <i class="bi bi-speedometer2"></i>
+                    Alertes Stock
+                </div>
+                
+                {% for categorie in stats_categories %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>{{ categorie.nom }}</span>
+                        <span class="fw-bold">{{ categorie.nb_produits }} produits</span>
+                    </div>
+                    <div class="progress-custom">
+                        <div class="progress-bar-custom" style="width: {% widthratio categorie.nb_produits total_produits 100 %}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Products -->
+    <div class="row mt-4">
+        <div class="col-lg-6" data-aos="fade-up">
+            <div class="table-container">
+                <div class="table-title">
+                    <div>
+                        <i class="bi bi-clock-history"></i>
+                        Derniers Produits Ajoutés
+                    </div>
+                    <a href="{% url 'produit_list' %}" class="btn-view-all">
+                        Voir tout <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Catégorie</th>
+                                <th>Stock</th>
+                                <th>Prix</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for produit in produits_recents %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if produit.image %}
+                                        <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 10px; margin-right: 10px;">
+                                        {% else %}
+                                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), #3a0ca3); border-radius: 10px; margin-right: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                                            <i class="bi bi-box"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <strong>{{ produit.nom|truncatechars:20 }}</strong>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ produit.categorie.nom }}</td>
+                                <td>
+                                    <span class="stock-indicator {% if produit.stock > 10 %}stock-good{% elif produit.stock > 0 %}stock-low{% else %}stock-empty{% endif %}"></span>
+                                    {{ produit.stock }}
+                                </td>
+                                <td><strong>{{ produit.prix }} Gdes</strong></td>
+                                <td>
+                                    {% if produit.stock == 0 %}
+                                    <span class="status-badge status-danger">Rupture</span>
+                                    {% elif produit.stock < 5 %}
+                                    <span class="status-badge status-warning">Faible</span>
+                                    {% else %}
+                                    <span class="status-badge status-success">Disponible</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <i class="bi bi-inbox fs-1 d-block mb-3" style="color: var(--gray);"></i>
+                                    <span>Aucun produit récent</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="table-container">
+                <div class="table-title">
+                    <div>
+                        <i class="bi bi-person-plus"></i>
+                        Nouveaux Utilisateurs
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Email</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users_recents %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), #3a0ca3); border-radius: 50%; margin-right: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                        <div>
+                                            <strong>{{ user.username }}</strong>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ user.email|default:"-"|truncatechars:20 }}</td>
+                                <td>{{ user.date_joined|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if user.is_staff %}
+                                    <span class="status-badge status-success">Admin</span>
+                                    {% else %}
+                                    <span class="status-badge status-warning">Client</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4">
+                                    <i class="bi bi-inbox fs-1 d-block mb-3" style="color: var(--gray);"></i>
+                                    <span>Aucun utilisateur récent</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions" data-aos="fade-up">
+        <div class="quick-actions-title">
+            <i class="bi bi-lightning-charge me-2"></i>
+            Actions Rapides
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <a href="{% url 'ajouter_produit' %}" class="action-btn">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Ajouter Produit</span>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'categorie_list' %}" class="action-btn">
+                    <i class="bi bi-folder-plus"></i>
+                    <span>Liste Catégorie</span>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_commandes' %}" class="action-btn">
+                    <i class="bi bi-bag-check"></i>
+                    <span>Voir Commandes</span>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="#" class="action-btn">
+                    <i class="bi bi-file-pdf"></i>
+                    <span>Rapport Stock</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Chart for categories
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    
+    // Préparer les données depuis Django
+    const categories = [
+        {% for cat in stats_categories %}
+            "{{ cat.nom }}",
+        {% endfor %}
+    ];
+    
+    const produitsCount = [
+        {% for cat in stats_categories %}
+            {{ cat.nb_produits }},
+        {% endfor %}
+    ];
+    
+    // Couleurs générées
+    const colors = [
+        '#4361ee', '#06d6a0', '#ffd166', '#ef476f', 
+        '#3a0ca3', '#f72585', '#4cc9f0', '#fb5607'
+    ];
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: categories,
+            datasets: [{
+                data: produitsCount,
+                backgroundColor: colors,
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            family: "'Inter', sans-serif",
+                            size: 12
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'white',
+                    titleColor: '#1e293b',
+                    bodyColor: '#64748b',
+                    borderColor: 'rgba(67, 97, 238, 0.2)',
+                    borderWidth: 1,
+                    padding: 12,
+                    titleFont: {
+                        family: "'Inter', sans-serif",
+                        size: 14,
+                        weight: 'bold'
+                    },
+                    bodyFont: {
+                        family: "'Inter', sans-serif",
+                        size: 13
+                    }
+                }
+            },
+            cutout: '65%'
+        }
+    });
+    
+    // Animation for stats
+    const statValues = document.querySelectorAll('.stat-value');
+    statValues.forEach(stat => {
+        const value = stat.innerText;
+        if (!isNaN(value.replace(/[^0-9]/g, ''))) {
+            // Animation compteur pourrait être ajoutée ici
+        }
+    });
+});
+</script>
+{% endblock %}

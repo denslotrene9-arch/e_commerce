@@ -1,0 +1,526 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}MarketApp - Accueil{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Styles spécifiques à la page d'accueil */
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 100px 0;
+        position: relative;
+        overflow: hidden;
+        margin-top: -1.5rem; /* Pour coller à la navbar */
+    }
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('https://images.unsplash.com/photo-1607082350899-7e105aa886ae?ixlib=rb-4.0.3') center/cover;
+        opacity: 0.1;
+        z-index: 1;
+    }
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        color: white;
+    }
+    .hero-image {
+        position: relative;
+        z-index: 2;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        transform: perspective(1000px) rotateY(-5deg);
+        transition: transform 0.5s;
+        width: 100%;
+        height: auto;
+    }
+    .hero-image:hover {
+        transform: perspective(1000px) rotateY(0deg);
+    }
+    .category-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px 20px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        cursor: pointer;
+        border: 2px solid transparent;
+        text-decoration: none;
+        display: block;
+        color: inherit;
+    }
+    .category-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        border-color: #667eea;
+        color: inherit;
+    }
+    .category-icon {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 20px;
+    }
+    .product-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        height: 100%;
+    }
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+    }
+    .product-image {
+        height: 250px;
+        object-fit: cover;
+        transition: transform 0.5s;
+        width: 100%;
+    }
+    .product-card:hover .product-image {
+        transform: scale(1.1);
+    }
+    .product-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #ff6b6b;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        z-index: 2;
+    }
+    .feature-box {
+        text-align: center;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        height: 100%;
+    }
+    .feature-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+    }
+    .feature-icon {
+        font-size: 2.5rem;
+        color: #667eea;
+        margin-bottom: 20px;
+    }
+    .stat-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 20px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    .newsletter-section {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 80px 0;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+    }
+    .btn-outline-light:hover {
+        background: white;
+        color: #667eea;
+    }
+    .testimonial-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        height: 100%;
+    }
+    .testimonial-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+    }
+    .rating {
+        color: #ffc107;
+    }
+    /* Ajustements pour mobile */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 50px 0;
+        }
+        .hero-image {
+            margin-top: 30px;
+        }
+        .stat-box {
+            margin-bottom: 15px;
+        }
+        .stat-number {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content" data-aos="fade-right">
+                <h1 class="display-4 fw-bold mb-4">Découvrez les meilleurs produits</h1>
+                <p class="lead mb-4">Des milliers de produits de qualité à prix abordables. Livraison rapide et service client disponible 24/7.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'produit_list' %}" class="btn btn-light btn-lg px-5 py-3">
+                        <i class="fas fa-shopping-bag me-2"></i>Acheter maintenant
+                    </a>
+                    <a href="{% url 'produit_list' %}" class="btn btn-outline-light btn-lg px-5 py-3">
+                        <i class="fas fa-search me-2"></i>Explorer
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
+                <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3" 
+                     alt="Shopping" class="img-fluid hero-image">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistiques -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="0">
+                <div class="stat-box">
+                    <div class="stat-number">{{ total_produits|default:"0" }}</div>
+                    <div class="stat-label">Produits disponibles</div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-box" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);">
+                    <div class="stat-number">{{ total_categories|default:"0" }}</div>
+                    <div class="stat-label">Catégories</div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-box" style="background: linear-gradient(135deg, #f9ca24 0%, #f0932b 100%);">
+                    <div class="stat-number">{{ total_users|default:"0" }}</div>
+                    <div class="stat-label">Clients satisfaits</div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-box" style="background: linear-gradient(135deg, #6ab04c 0%, #badc58 100%);">
+                    <div class="stat-number">{{ valeur_totale|floatformat:0|default:"0" }} $</div>
+                    <div class="stat-label">Valeur du stock</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<!-- Produits récents -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5 fw-bold">Nouveautés</h2>
+            <p class="text-muted">Les derniers produits ajoutés à notre catalogue</p>
+        </div>
+        <div class="row g-4">
+            {% for produit in produits_recents %}
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'100' }}">
+                <div class="card product-card">
+                    <div class="position-relative overflow-hidden">
+                        {% if produit.image %}
+                        <img src="{{ produit.image.url }}" class="card-img-top product-image" alt="{{ produit.nom }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/400x300?text={{ produit.nom|urlencode }}" class="card-img-top product-image" alt="{{ produit.nom }}">
+                        {% endif %}
+                        {% if produit.stock < 5 and produit.stock > 0 %}
+                        <span class="product-badge">Stock limité</span>
+                        {% elif produit.stock == 0 %}
+                        <span class="product-badge" style="background: #dc3545;">Rupture</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ produit.nom }}</h5>
+                        <p class="card-text text-muted">{{ produit.description|truncatewords:15 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 mb-0 text-primary">{{ produit.prix }} $</span>
+                            {% if produit.stock > 0 %}
+                            <form method="post" action="{% url 'ajouter_panier' produit.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantite" value="1">
+                                <button type="submit" class="btn btn-primary" {% if produit.stock == 0 %}disabled{% endif %}>
+                                    <i class="fas fa-cart-plus me-2"></i>Ajouter
+                                </button>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-secondary" disabled>
+                                <i class="fas fa-times me-2"></i>Indisponible
+                            </button>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted d-block mt-2">
+                            <i class="fas fa-box me-1"></i>Stock: {{ produit.stock }}
+                        </small>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <a href="{% url 'detail_produit' produit.id %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-eye me-2"></i>Voir détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">Aucun produit disponible pour le moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4" data-aos="fade-up">
+            <a href="{% url 'produit_list' %}" class="btn btn-primary btn-lg">
+                Voir tous les produits <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Pourquoi choisir notre plateforme -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5 fw-bold">Pourquoi choisir notre plateforme ?</h2>
+            <p class="text-muted">Des avantages qui font la différence</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="0">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h4>Livraison rapide</h4>
+                    <p class="text-muted">Livraison en 24/48h partout en Haiti</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>Paiement sécurisé</h4>
+                    <p class="text-muted">Apres Livraison</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-undo-alt"></i>
+                    </div>
+                    <h4>Retours gratuits</h4>
+                    <p class="text-muted">Retour gratuit sous 30 jours, satisfait ou remboursé</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h4>Service client 24/7</h4>
+                    <p class="text-muted">Une équipe disponible 7j/7 pour répondre à vos questions</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="400">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <h4>Produits de qualité</h4>
+                    <p class="text-muted">Des produits soigneusement sélectionnés pour vous</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="500">
+                <div class="feature-box">
+                    <div class="feature-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <h4>Meilleurs prix</h4>
+                    <p class="text-muted">Des prix compétitifs et des promotions régulières</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Témoignages -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5 fw-bold">Ce que disent nos clients</h2>
+            <p class="text-muted">Des milliers de clients satisfaits</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="0">
+                <div class="card testimonial-card">
+                    <div class="card-body p-4">
+                        <div class="rating mb-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="card-text fst-italic">"Excellent service ! Livraison rapide et produits de qualité. Je recommande vivement !"</p>
+                        <div class="d-flex align-items-center mt-3">
+                            <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
+                            <div>
+                                <h6 class="mb-0">Jean Dupont</h6>
+                                <small class="text-muted">Client depuis 2023</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="card testimonial-card">
+                    <div class="card-body p-4">
+                        <div class="rating mb-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="card-text fst-italic">"Large choix de produits et prix attractifs. Le service client est très réactif."</p>
+                        <div class="d-flex align-items-center mt-3">
+                            <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
+                            <div>
+                                <h6 class="mb-0">Marie Martin</h6>
+                                <small class="text-muted">Client depuis 2022</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="card testimonial-card">
+                    <div class="card-body p-4">
+                        <div class="rating mb-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <p class="card-text fst-italic">"Très satisfaite de mes achats. La plateforme est intuitive et facile à utiliser."</p>
+                        <div class="d-flex align-items-center mt-3">
+                            <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
+                            <div>
+                                <h6 class="mb-0">Sophie Bernard</h6>
+                                <small class="text-muted">Client depuis 2023</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter -->
+<section class="newsletter-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center" data-aos="zoom-in">
+                <h2 class="display-5 fw-bold mb-4">Restez informé</h2>
+                <p class="lead mb-4">Inscrivez-vous à notre newsletter pour recevoir nos offres exclusives</p>
+                <form class="row g-3 justify-content-center" method="post" action="#">
+                    {% csrf_token %}
+                    <div class="col-md-8">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fas fa-envelope text-primary"></i>
+                            </span>
+                            <input type="email" name="email" class="form-control border-start-0" placeholder="Votre adresse email" required>
+                        </div>
+                    </div>
+                    <div class="col-md-auto">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            S'inscrire <i class="fas fa-paper-plane ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+                <p class="text-muted mt-3 small">
+                    <i class="fas fa-lock me-2"></i>Vos données sont confidentielles
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Scripts spécifiques à la page d'accueil
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animation smooth scroll pour les ancres
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const href = this.getAttribute('href');
+                if (href && href !== '#') {
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            });
+        });
+        
+        // Newsletter form submission (à adapter selon votre backend)
+        const newsletterForm = document.querySelector('.newsletter-section form');
+        if (newsletterForm) {
+            newsletterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = this.querySelector('input[type="email"]').value;
+                if (email) {
+                    // Ici vous pouvez ajouter votre logique AJAX pour la newsletter
+                    alert('Merci pour votre inscription à la newsletter !');
+                    this.reset();
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
